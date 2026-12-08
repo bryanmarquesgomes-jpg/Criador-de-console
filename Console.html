@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Console SandBox Creator</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#0f111a;color:#fff;padding:16px}
+.topo{max-width:440px;min-height:85vh;margin:0 auto;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.topo h1{font-size:2.3rem;color:#00e5ff;line-height:1.15}.topo input,.topo select,.topo button,.topo textarea{width:100%;font-size:1rem}
+.row-emp{display:flex;gap:6px;width:100%}.row-emp input,.row-emp select{flex:1}
+button{padding:10px 14px;background:#00e5ff;color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+.btn-sec{background:#334155;color:#fff;padding:6px 10px;font-size:12px}.btn-del{background:#ef4444;color:#fff;padding:4px 8px;font-size:12px}
+#app{display:none;max-width:480px;margin:10px auto;border:1px solid #00e5ff;border-radius:10px;padding:12px}
+.box{background:#1a1d2d;padding:12px;border-radius:8px;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+select,input,textarea{padding:8px;background:#0f111a;color:#fff;border:1px solid #334155;border-radius:6px}
+textarea{min-height:76px;font-size:12px;font-family:monospace}
+label{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.bolinha{width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:inline-block;margin-right:6px;cursor:pointer}
+.aviso{background:#451a03;border:1px solid #f59e0b;color:#fde68a;padding:8px;border-radius:6px;font-size:12px;display:none}
+.bench{background:#0f111a;border:1px solid #334155;border-radius:6px;padding:8px;font-size:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.bench div{background:#1a1d2d;padding:6px;border-radius:4px}.bench span{display:block;color:#00e5ff;font-weight:bold;font-size:14px}
+.cam-bar{display:flex;gap:6px;flex-wrap:wrap}
+.palco{background:#05070d;height:280px;border-radius:8px;display:flex;align-items:center;justify-content:center;perspective:950px;touch-action:none;border:1px solid #334155;overflow:hidden}
+.c3d{width:170px;height:110px;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(28deg) scale(1);transition:transform .08s}
+.face{position:absolute;background:var(--cor,#f8fafc);border:1px solid rgba(255,255,255,.22);transition:opacity .25s,background .2s}
+.frente,.tras{width:170px;height:110px;left:0;top:0}.frente{transform:translateZ(26px);display:flex;align-items:center;justify-content:center}.tras{transform:translateZ(-26px) rotateY(180deg);filter:brightness(.75)}
+.topo-f,.baixo-f{width:170px;height:52px;left:0;top:29px}.topo-f{transform:rotateX(90deg) translateZ(55px);filter:brightness(1.08)}.baixo-f{transform:rotateX(-90deg) translateZ(55px);filter:brightness(.65)}
+.esq-f,.dir-f{width:52px;height:110px;left:59px;top:0}.esq-f{transform:rotateY(-90deg) translateZ(85px);filter:brightness(.85)}.dir-f{transform:rotateY(90deg) translateZ(85px);filter:brightness(.8)}
+.slot-disco{position:absolute;right:12px;top:26px;width:6px;height:54px;background:#0f172a;border:1px solid #475569;border-radius:3px;display:none}
+.faixa-led{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff0055,#00e5ff,#22c5e);box-shadow:0 0 8px #00e5ff;display:none}
+.joy-mini{position:absolute;width:14px;height:14px;border-radius:50%;background:#1e293b;border:2px solid #94a3b8;top:46px;display:none}.joy-mini.j-l{left:12px}.joy-mini.j-r{right:30px}
+.interno{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;transform:translateZ(0);transition:opacity .25s}
+.placa{width:146px;height:88px;background:#065f46;border:2px solid #10b981;border-radius:4px;position:relative}
+.chassi{position:absolute;inset:0;border:3px dashed #94a3b8;display:none}
+.cpu-chip{position:absolute;left:14px;top:16px;width:30px;height:30px;background:#1e293b;border:2px solid #f59e0b;color:#f59e0b;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.cooler-fan{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:radial-gradient(#38bdf8,#0f172a);border:2px solid #38bdf8;animation:girar 2s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.c3d:not(.raiox) .interno{opacity:0}.c3d.raiox .face{opacity:.2!important;background:#0284c7!important;border-color:#38bdf8!important}.c3d.raiox .interno{opacity:1}
+.logo-selo{position:absolute;bottom:6px;left:8px;background:rgba(15,23,42,.92);color:#00e5ff;border:1px solid #00e5ff;padding:2px 6px;border-radius:4px;font-size:8px;font-weight:bold;z-index:5;transform:translateZ(28px)}
+.salvo-item{display:flex;justify-content:space-between;align-items:center;background:#0f111a;padding:6px 8px;border-radius:6px;margin-top:4px;gap:6px}
+
+/* Controle 3D fechado em volume 3D sem buraco nem cruzamento */
+.ctrl3d{width:210px;height:132px;position:relative;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(18deg) scale(1);transition:transform .08s}
+.ctrl-casca{position:absolute;inset:0;transform-style:preserve-3d;transition:opacity .25s}
+.vol-3d{position:absolute;transform-style:preserve-3d}
+.v-face{position:absolute;background:var(--corC,#f8fafc);transition:opacity .25s,background .2s}
+
+/* Corpo central fechado: largura 174, altura 56, profundidade 24 (z de -12 a +12) */
+.corpo-vol{left:18px;top:24px;width:174px;height:56px}
+.corpo-vol .vf{width:174px;height:56px;left:0;top:0;border-radius:24px 24px 12px 12px;transform:translateZ(12px)}
+.corpo-vol .vt{width:174px;height:56px;left:0;top:0;border-radius:24px 24px 12px 12px;transform:translateZ(-12px) rotateY(180deg);filter:brightness(.72)}
+.corpo-vol .vp{width:160px;height:24px;left:7px;top:16px;border-radius:14px 14px 0 0;transform:rotateX(90deg) translateZ(16px);filter:brightness(1.08)}
+.corpo-vol .vb{width:160px;height:24px;left:7px;top:16px;transform:rotateX(-90deg) translateZ(40px);filter:brightness(.64)}
+.corpo-vol .ve{width:24px;height:44px;left:75px;top:6px;transform:rotateY(-90deg) translateZ(75px);filter:brightness(.86)}
+.corpo-vol .vd{width:24px;height:44px;left:75px;top:6px;transform:rotateY(90deg) translateZ(75px);filter:brightness(.8)}
+
+/* Pegadas fechadas: largura 36, altura 58, profundidade 20 (z de -10 a +10) */
+.peg-vol{top:60px;width:36px;height:58px}
+.peg-vol.esq{left:26px;transform:rotate(24deg)}
+.peg-vol.dir{right:26px;transform:rotate(-24deg)}
+.peg-vol .vf{width:36px;height:58px;left:0;top:0;border-radius:12px 12px 22px 22px;transform:translateZ(10px)}
+.peg-vol .vt{width:36px;height:58px;left:0;top:0;border-radius:12px 12px 22px 22px;transform:translateZ(-10px) rotateY(180deg);filter:brightness(.72)}
+.peg-vol .ve{width:20px;height:50px;left:8px;top:4px;transform:rotateY(-90deg) translateZ(8px);filter:brightness(.85)}
+.peg-vol .vd{width:20px;height:50px;left:8px;top:4px;transform:rotateY(90deg) translateZ(8px);filter:brightness(.8)}
+.peg-vol .vb{width:28px;height:20px;left:4px;top:19px;border-radius:0 0 12px 12px;transform:rotateX(-90deg) translateZ(48px);filter:brightness(.64)}
+.peg-vol.dir .vf{filter:brightness(.94)}.peg-vol.dir .vt{filter:brightness(.68)}
+.ctrl3d.pegada-grip .peg-vol .vf,.ctrl3d.pegada-grip .peg-vol .ve,.ctrl3d.pegada-grip .peg-vol .vd{box-shadow:inset 0 0 0 2px rgba(15,23,42,.55)}
+
+.c-interno{position:absolute;left:34px;top:30px;width:142px;height:44px;display:flex;align-items:center;justify-content:space-around;pointer-events:none;transform:translateZ(2px);opacity:0;transition:opacity .25s}
+.ctrl3d.raiox .c-interno{opacity:1}
+.ctrl3d.raiox .ctrl-casca{opacity:.24}
+.ctrl3d.raiox .v-face{background:#0284c7!important;border:1px solid #38bdf8!important}
+
+.bat-ctrl{width:40px;height:22px;background:#10b981;border:2px solid #fff;border-radius:4px;font-size:8px;display:flex;align-items:center;justify-content:center;color:#000;font-weight:bold}
+.sensor-drift{width:20px;height:20px;border-radius:50%;background:#ef4444;border:2px solid #fff;font-size:7px;display:flex;align-items:center;justify-content:center}
+.sensor-drift.hall{background:#00e5ff;color:#000;font-weight:bold}
+.dpad{position:absolute;left:36px;top:34px;width:32px;height:32px;transform:translateZ(14px);pointer-events:none}
+.dpad::before,.dpad::after{content:"";position:absolute;background:#1e293b;border:1px solid #94a3b8;border-radius:3px}
+.dpad::before{left:10px;top:0;width:12px;height:32px}.dpad::after{left:0;top:10px;width:32px;height:12px}
+.botoes-frente{position:absolute;right:36px;top:34px;width:34px;height:34px;transform:translateZ(14px);pointer-events:none}
+.btn-face{position:absolute;width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.75)}
+.b-n{top:0;left:12px;background:#22c55e}.b-s{bottom:0;left:12px;background:#ef4444}.b-w{left:0;top:12px;background:#3b82f6}.b-e{right:0;top:12px;background:#f59e0b}
+.stick{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#64748b,#0f172a);border:2px solid #cbd5e1;position:absolute;transform:translateZ(16px)}
+.stick.s-esq{left:62px;bottom:42px}.stick.s-dir{right:62px;bottom:42px}
+.ctrl3d.led-ctrl .stick,.ctrl3d.led-ctrl .btn-face{box-shadow:0 0 8px #00e5ff;border-color:#00e5ff}
+.gatilho-pro{position:absolute;top:10px;width:36px;height:15px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#fb923c,#ea580c);border:1.5px solid #fde68a;color:#fff;font-size:7px;font-weight:bold;display:none;align-items:center;justify-content:center;transform:translateZ(14px)}
+.gatilho-pro.esq{left:30px}.gatilho-pro.dir{right:30px}.gatilho-pro.ativo{display:flex}
+.touchpad{width:52px;height:24px;background:#0f172a;border:2px solid #38bdf8;border-radius:6px;position:absolute;top:27px;left:79px;display:none;transform:translateZ(14px)}
+.ir-sensor{width:26px;height:5px;background:#dc2626;border-radius:3px;position:absolute;top:18px;left:92px;display:none;transform:translateZ(13px)}
+.paddles{position:absolute;bottom:14px;left:60px;width:90px;height:12px;border:3px solid #f59e0b;border-radius:6px;display:none;transform:translateZ(-13px)}
+.cabo-ctrl{position:absolute;top:-52px;left:50%;margin-left:-3px;width:6px;height:54px;background:#334155;border:1px solid #94a3b8;border-radius:3px;display:none;transform:translateZ(11px)}
+.cabo-ctrl::before{content:"";position:absolute;bottom:-3px;left:-3px;width:10px;height:7px;background:#1e293b;border:1px solid #cbd5e1;border-radius:2px}
+.cabo-ctrl::after{content:"";position:absolute;top:-5px;left:-2px;width:8px;height:6px;background:#00e5ff;border-radius:2px}
+.tag-controle{position:absolute;top:6px;left:50%;transform:translateX(-50%) translateZ(18px);background:rgba(15,23,42,.92);color:#00e5ff;border:1px solid #00e5ff;padding:2px 8px;border-radius:999px;font-size:8px;font-weight:bold;white-space:nowrap;z-index:6}
+.comp-box{background:#0f111a;border:1px solid #334155;border-radius:6px;padding:8px;font-size:12px}
+</style></head>
+<body>
+<div class="topo" id="telaInicio">
+  <h1>Console SandBox Creator</h1><p>Crie sua empresa e seu primeiro console!</p>
+  <div class="row-emp"><input id="empInput" placeholder="Nome da Empresa (ex: Chalo)"><select id="sufixoInput"><option>Entertainment</option><option>Inc.</option><option>LLC</option><option>Studios</option><option>Interactive</option><option>Corp.</option><option>™</option><option>©</option></select></div>
+  <input id="nomeInput" placeholder="Escolha o nome do seu console!"><button type="button" id="btnIniciar">Começar Projeto</button>
+</div>
+<div id="app">
+  <h2 id="tituloConsole" style="text-align:center;color:#00e5ff"></h2>
+  <p id="subEmpresa" style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:6px"></p>
+  <div id="avisoLimit" class="aviso"></div>
+  <div class="box">
+    <strong>Empresa, Logo & Nomes</strong>
+    <div class="row-emp"><input id="empEdit" value="Chalo"><select id="sufixoEdit"><option>Entertainment</option><option>Inc.</option><option>LLC</option><option>Studios</option><option>Interactive</option><option>Corp.</option><option>™</option><option>©</option></select></div>
+    <input id="nomeEdit" value="ChaloCSX"><small>Escolha a Logo da Empresa:</small><div id="logosBox" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+  <div class="box">
+    <strong>Hardware & Carcaça</strong>
+    <select id="base"><option value="ps5">Base PS5 (Padrão)</option><option value="xbox">Base Xbox Torre (Grande)</option><option value="switch">Base Portátil Mini (Pequeno)</option><option value="retro">Base Retrô Clássico (Antigo)</option></select>
+    <select id="mistura"><option value="none">Sem mistura</option><option value="ps5">+ Abas PS5</option><option value="xbox">+ Grade Xbox</option><option value="switch">+ Tela Portátil</option></select>
+    <div class="row-emp"><select id="cpu"><option value="1">CPU Básica</option><option value="2">CPU Intermediária</option><option value="3" selected>CPU Nova Gen</option></select><select id="gpu"><option value="1">GPU Integrada</option><option value="2" selected>GPU Dedicada</option><option value="3">GPU RayTracing</option></select><select id="cool"><option value="1">Cooler Simples</option><option value="2" selected>Cooler Duplo</option><option value="3">WaterCooler</option></select></div>
+    <small style="color:#94a3b8;font-weight:bold">Cor da carcaça:</small><div id="coresRapidas"></div><input type="color" id="corLivre" value="#f8fafc">
+    <label><input type="checkbox" id="temDisco"> Leitor de Disco</label>
+    <label><input type="checkbox" id="temJoy"> Joysticks Acoplados</label>
+    <label><input type="checkbox" id="temLed"> Faixa LED RGB</label>
+    <label><input type="checkbox" id="temReforco"> Reforço Interno de Titânio</label>
+    <div class="bench"><div>Desempenho<span id="bPerf">8.0/10</span></div><div>Consumo<span id="bCons">140W</span></div><div>Aquecimento<span id="bTemp">Moderado</span></div></div>
+  </div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong id="tamLabel">Visual 3D (Tamanho: 1.0x)</strong><label style="color:#38bdf8;font-weight:bold"><input type="checkbox" id="modoRaioX"> Modo Raio-X</label></div>
+    <div class="cam-bar"><button type="button" class="btn-sec" data-cam="c" data-rx="-18" data-ry="28">3/4</button><button type="button" class="btn-sec" data-cam="c" data-rx="0" data-ry="0">Frente</button><button type="button" class="btn-sec" data-cam="c" data-rx="0" data-ry="90">Lado</button><button type="button" class="btn-sec" data-cam="c" data-rx="-75" data-ry="0">Topo</button></div>
+    <div class="palco" id="palco"><div class="c3d" id="c3d"><div class="face frente"><div class="faixa-led" id="faixaLed"></div><div class="slot-disco" id="slotDisco"></div><div class="joy-mini j-l" id="joyL"></div><div class="joy-mini j-r" id="joyR"></div></div><div class="face tras"></div><div class="face topo-f"></div><div class="face baixo-f"></div><div class="face esq-f"></div><div class="face dir-f"></div><div class="interno"><div class="placa"><div class="chassi" id="chassi"></div><div class="cpu-chip" id="cpuChip">CPU</div><div class="cooler-fan" id="coolerFan"></div></div></div><div class="logo-selo" id="logoSelo">[CS] ChaloCSX</div></div></div>
+    <button type="button" id="btnSalvar">Salvar Console</button><div id="listaSalvos"></div>
+    <div class="comp-box"><strong>Comparador de Consoles</strong><div class="row-emp" style="margin-top:6px"><select id="compA"></select><select id="compB"></select></div><div id="compRes" style="margin-top:6px;color:#cbd5e1">Salve pelo menos 2 consoles para comparar.</div></div>
+  </div>
+  <div class="box">
+    <strong id="ctrlTamLabel">Estúdio do Controle 3D (Tamanho: 1.0x)</strong>
+    <input id="ctrlNome" value="CSC Pad" placeholder="Nome do controle">
+    <select id="ctrlBase"><option value="padrao">Base Padrão</option><option value="xbox">Base Assimétrico (Xbox)</option><option value="retro">Base Retrô</option></select>
+    <select id="ctrlMix"><option value="none">Sem mistura</option><option value="assim">+ Analógico Assimétrico</option><option value="touch">+ Touchpad</option></select>
+    <small style="color:#94a3b8;font-weight:bold">Cor do controle:</small><div id="ctrlCores"></div><input type="color" id="ctrlCorLivre" value="#f8fafc">
+    <label><input type="checkbox" id="hasHall"> Sensores Hall Effect (Anti-Drift)</label>
+    <label><input type="checkbox" id="hasIR"> Sensor Infravermelho (IR)</label>
+    <label><input type="checkbox" id="hasTouch"> Touchpad</label>
+    <label><input type="checkbox" id="hasGatilho"> Gatilhos PRO+</label>
+    <label><input type="checkbox" id="hasPaddle"> Paddles Traseiros</label>
+    <label><input type="checkbox" id="hasCabo"> Cabo Físico</label>
+    <label><input type="checkbox" id="hasLedCtrl"> LED nos Botões e Analógicos</label>
+    <label><input type="checkbox" id="hasGripCtrl"> Textura Emborrachada nas Pegadas</label>
+    <label style="color:#38bdf8;font-weight:bold"><input type="checkbox" id="ctrlRaioX"> Modo Raio-X</label>
+    <div class="cam-bar"><button type="button" class="btn-sec" data-cam="p" data-rx="-22" data-ry="18">3/4</button><button type="button" class="btn-sec" data-cam="p" data-rx="0" data-ry="0">Frente</button><button type="button" class="btn-sec" data-cam="p" data-rx="0" data-ry="90">Lado</button><button type="button" class="btn-sec" data-cam="p" data-rx="-75" data-ry="0">Topo</button></div>
+    <div class="palco" id="palcoCtrl"><div class="ctrl3d" id="ctrl3d">
+      <div class="tag-controle" id="ctrlTag">CSC Pad</div>
+      <div class="c-interno"><div class="bat-ctrl" id="batCtrl">STD</div><div class="sensor-drift" id="sens1">POT</div><div class="sensor-drift" id="sens2">POT</div></div>
+      <div class="ctrl-casca">
+        <div class="cabo-ctrl" id="caboCtrl"></div><div class="gatilho-pro esq" id="gatilhoEsq">L2+</div><div class="gatilho-pro dir" id="gatilhoDir">R2+</div>
+        <div class="vol-3d corpo-vol"><div class="v-face vf"></div><div class="v-face vt"></div><div class="v-face vp"></div><div class="v-face vb"></div><div class="v-face ve"></div><div class="v-face vd"></div></div>
+        <div class="vol-3d peg-vol esq"><div class="v-face vf"></div><div class="v-face vt"></div><div class="v-face ve"></div><div class="v-face vd"></div><div class="v-face vb"></div></div>
+        <div class="vol-3d peg-vol dir"><div class="v-face vf"></div><div class="v-face vt"></div><div class="v-face ve"></div><div class="v-face vd"></div><div class="v-face vb"></div></div>
+        <div class="dpad"></div><div class="botoes-frente"><span class="btn-face b-n"></span><span class="btn-face b-s"></span><span class="btn-face b-w"></span><span class="btn-face b-e"></span></div>
+        <div class="stick s-esq" id="stickEsq"></div><div class="stick s-dir" id="stickDir"></div>
+        <div class="touchpad" id="touchpad"></div><div class="ir-sensor" id="irSensor"></div><div class="paddles" id="paddles"></div>
+      </div>
+    </div></div>
+    <button type="button" id="btnSalvarCtrl">Salvar Controle</button><div id="listaCtrls"></div>
+  </div>
+  <div class="box">
+    <strong>Exportar / Importar Projeto (JSON)</strong>
+    <div class="cam-bar"><button type="button" class="btn-sec" id="btnExportar">Gerar JSON</button><button type="button" class="btn-sec" id="btnCopiar">Copiar JSON</button><button type="button" class="btn-sec" id="btnImportar">Importar JSON</button></div>
+    <textarea id="jsonBox" placeholder="Cole aqui um JSON exportado para restaurar consoles e controles..."></textarea>
+    <small id="jsonStatus" style="color:#00e5ff"></small>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const el=id=>document.getElementById(id),paleta=["#f8fafc","#111827","#2563eb","#16a34a","#dc2626","#9333ea","#f59e0b"],logos=["[CS]","[Super-PRO]","✦","⚡","★","[Pro]","☻","⬤▲■","✔"];
+  let logoAtual=logos[0],rx=-18,ry=28,dragC=false,lx=0,ly=0,cx=-22,cy=18,dragP=false,x1=0,y1=0,ultBase="";
+  const mkPal=(bId,iId,cb)=>{const b=el(bId),i=el(iId);if(!b||!i)return;b.innerHTML="";paleta.forEach(c=>{const s=document.createElement("span");s.className="bolinha";s.style.background=c;s.onclick=()=>{i.value=c;cb()};b.appendChild(s)})};
+  const lBox=el("logosBox");if(lBox){logos.forEach(lg=>{const b=document.createElement("button");b.type="button";b.textContent=lg;b.style.padding="4px 8px";b.onclick=()=>{logoAtual=lg;attC()};lBox.appendChild(b)})}
+  document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.cam==="c"){rx=+b.dataset.rx;ry=+b.dataset.ry;attC()}else{cx=+b.dataset.rx;cy=+b.dataset.ry;attP()}
+  }));
+  function attC(){
+    const c3d=el("c3d");if(!c3d)return;
+    const emp=(el("empEdit")?.value||"Chalo").trim(),suf=(el("sufixoEdit")?.value||"").trim(),nome=(el("nomeEdit")?.value||"ChaloCSX").trim(),base=el("base")?.value||"ps5",cpu=+(el("cpu")?.value||3),gpu=+(el("gpu")?.value||2),cool=+(el("cool")?.value||2);
+    const esc=+(0.8+(base==="xbox"?0.2:base==="switch"?-0.1:0)+(cpu-2)*0.08+(gpu-2)*0.05).toFixed(2);
+    el("tituloConsole").textContent=nome;el("subEmpresa").textContent=suf?`${emp} ${suf}`:emp;el("tamLabel").textContent=`Visual 3D (Tamanho: ${esc}x)`;
+    c3d.style.setProperty("--cor",el("corLivre")?.value||"#f8fafc");c3d.classList.toggle("raiox",!!el("modoRaioX")?.checked);c3d.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) scale(${esc})`;
+    el("slotDisco").style.display=el("temDisco")?.checked?"block":"none";el("faixaLed").style.display=el("temLed")?.checked?"block":"none";
+    const j=!!el("temJoy")?.checked;el("joyL").style.display=j?"block":"none";el("joyR").style.display=j?"block":"none";
+    el("chassi").style.display=el("temReforco")?.checked?"block":"none";el("cpuChip").style.transform=`scale(${0.75+cpu*0.12})`;el("coolerFan").style.animationDuration=`${Math.max(0.4,2.4-cool*0.6)}s`;el("logoSelo").textContent=`${logoAtual} ${nome}`;
+    const perf=Math.min(10,+(2.5+cpu*1.3+gpu*1.4+(el("temReforco")?.checked?0.5:0)).toFixed(1));
+    const cons=Math.round(55+cpu*24+gpu*32+cool*12+(el("temLed")?.checked?8:0)+(el("temDisco")?.checked?6:0));
+    const carga=(cpu*1.2+gpu*1.4)-cool*1.35-(base==="xbox"?0.5:0);
+    const temp=carga>4.2?"Alto":carga>2.2?"Moderado":"Frio";
+    if(el("bPerf"))el("bPerf").textContent=`${perf}/10`;if(el("bCons"))el("bCons").textContent=`${cons}W`;if(el("bTemp"))el("bTemp").textContent=temp;
+    const av=el("avisoLimit");if(base==="retro"&&gpu>=3&&cool===1){av.style.display="block";av.textContent="Aviso: Base Retrô com GPU RayTracing exige cooler melhor."}else av.style.display="none";
+    attP();
+  }
+  function attP(){
+    const c=el("ctrl3d");if(!c)return;
+    const nome=(el("ctrlNome")?.value||"CSC Pad").trim(),base=el("ctrlBase")?.value||"padrao",mix=el("ctrlMix")?.value||"none";
+    if(base!==ultBase){if(base==="retro"&&el("hasCabo"))el("hasCabo").checked=true;ultBase=base}
+    const ext=[el("hasHall")?.checked,el("hasIR")?.checked,el("hasTouch")?.checked,el("hasGatilho")?.checked,el("hasPaddle")?.checked,el("hasCabo")?.checked,el("hasLedCtrl")?.checked,el("hasGripCtrl")?.checked].filter(Boolean).length;
+    const escP=+(1+(base==="xbox"?0.14:base==="retro"?-0.1:0)+(mix==="touch"?0.06:mix==="assim"?0.04:0)+ext*0.02).toFixed(2);
+    if(el("ctrlTamLabel"))el("ctrlTamLabel").textContent=`Estúdio do Controle 3D (Tamanho: ${escP}x)`;
+    if(el("ctrlTag"))el("ctrlTag").textContent=nome;
+    c.style.setProperty("--corC",el("ctrlCorLivre")?.value||"#f8fafc");
+    c.classList.toggle("raiox",!!el("ctrlRaioX")?.checked);
+    c.classList.toggle("led-ctrl",!!el("hasLedCtrl")?.checked);
+    c.classList.toggle("pegada-grip",!!el("hasGripCtrl")?.checked);
+    c.style.transform=`rotateX(${cx}deg) rotateY(${cy}deg) scale(${escP})`;
+    const hall=!!el("hasHall")?.checked;["sens1","sens2"].forEach(id=>{const s=el(id);if(s){s.classList.toggle("hall",hall);s.textContent=hall?"HALL":"POT"}});
+    const pro=!!el("hasGatilho")?.checked;el("gatilhoEsq")?.classList.toggle("ativo",pro);el("gatilhoDir")?.classList.toggle("ativo",pro);el("batCtrl").textContent=pro?"PRO+":"STD";
+    el("irSensor").style.display=el("hasIR")?.checked?"block":"none";el("touchpad").style.display=(el("hasTouch")?.checked||mix==="touch")?"block":"none";el("paddles").style.display=el("hasPaddle")?.checked?"block":"none";el("caboCtrl").style.display=el("hasCabo")?.checked?"block":"none";
+    el("stickEsq").style.bottom=(base==="xbox"||mix==="assim")?"60px":"42px";
+  }
+  el("btnIniciar")?.addEventListener("click",()=>{
+    if(el("empInput")?.value.trim())el("empEdit").value=el("empInput").value.trim();
+    el("sufixoEdit").value=el("sufixoInput").value;
+    if(el("nomeInput")?.value.trim())el("nomeEdit").value=el("nomeInput").value.trim();
+    el("app").style.display="block";if(el("telaInicio"))el("telaInicio").style.display="none";attC();
+  });
+  ["empEdit","sufixoEdit","nomeEdit","base","mistura","cpu","gpu","cool","corLivre","temDisco","temJoy","temLed","temReforco","modoRaioX"].forEach(id=>el(id)?.addEventListener("input",attC));
+  ["ctrlNome","ctrlBase","ctrlMix","ctrlCorLivre","hasHall","hasIR","hasTouch","hasGatilho","hasPaddle","hasCabo","hasLedCtrl","hasGripCtrl","ctrlRaioX"].forEach(id=>el(id)?.addEventListener("input",attP));
+  el("palco")?.addEventListener("pointerdown",e=>{dragC=true;lx=e.clientX;ly=e.clientY});
+  el("palcoCtrl")?.addEventListener("pointerdown",e=>{dragP=true;x1=e.clientX;y1=e.clientY});
+  window.addEventListener("pointerup",()=>{dragC=false;dragP=false});
+  window.addEventListener("pointermove",e=>{
+    if(dragC){ry+=(e.clientX-lx)*0.7;rx-=(e.clientY-ly)*0.7;lx=e.clientX;ly=e.clientY;attC()}
+    if(dragP){cy+=(e.clientX-x1)*0.7;cx-=(e.clientY-y1)*0.7;x1=e.clientX;y1=e.clientY;attP()}
+  });
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(_){return[]}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+  function calcPontos(it){return (+(it.cpu||2))*2+(+(it.gpu||2))*2.5+(+(it.cool||2))+(it.ref?1.5:0)+(it.disco?0.5:0)+(it.led?0.5:0)}
+  function attComp(){
+    const s=rd("chalo_csc"),a=el("compA"),b=el("compB"),res=el("compRes");if(!a||!b||!res)return;
+    const prevA=a.value,prevB=b.value;
+    a.innerHTML="";b.innerHTML="";
+    s.forEach((it,i)=>{const o1=document.createElement("option");o1.value=i;o1.textContent=it.nome;const o2=document.createElement("option");o2.value=i;o2.textContent=it.nome;a.append(o1);b.append(o2)});
+    if(s.length<2){res.textContent="Salve pelo menos 2 consoles para comparar.";return}
+    if(prevA!==""&&s[prevA])a.value=prevA;
+    if(prevB!==""&&s[prevB])b.value=prevB;else b.value="1";
+    const i1=s[+a.value]||s[0],i2=s[+b.value]||s[1],p1=calcPontos(i1),p2=calcPontos(i2);
+    res.innerHTML=`<strong>${i1.nome}</strong>: ${p1.toFixed(1)} pts (CPU ${i1.cpu||2}/GPU ${i1.gpu||2}) vs <strong>${i2.nome}</strong>: ${p2.toFixed(1)} pts (CPU ${i2.cpu||2}/GPU ${i2.gpu||2}) — Vencedor: <span style="color:#00e5ff">${p1===p2?"Empate":p1>p2?i1.nome:i2.nome}</span>`;
+  }
+  ["compA","compB"].forEach(id=>el(id)?.addEventListener("change",attComp));
+  el("btnSalvar")?.addEventListener("click",()=>{const s=rd("chalo_csc");s.push({emp:el("empEdit").value,suf:el("sufixoEdit").value,logo:logoAtual,nome:el("nomeEdit").value.trim()||"Sem Nome",base:el("base").value,mix:el("mistura").value,cpu:el("cpu").value,gpu:el("gpu").value,cool:el("cool").value,cor:el("corLivre").value,disco:el("temDisco").checked,joy:el("temJoy").checked,led:el("temLed").checked,ref:el("temReforco").checked});wr("chalo_csc",s);showC()});
+  function showC(){const l=el("listaSalvos");if(!l)return;const s=rd("chalo_csc");l.innerHTML="";s.forEach((it,i)=>{const r=document.createElement("div");r.className="salvo-item";const sp=document.createElement("span");sp.textContent=`${it.logo||"[CS]"} ${it.nome} (${it.emp||"Chalo"})`;sp.style.cursor="pointer";sp.onclick=()=>{el("empEdit").value=it.emp||"Chalo";el("sufixoEdit").value=it.suf||"Entertainment";if(it.logo)logoAtual=it.logo;el("nomeEdit").value=it.nome;el("base").value=it.base;el("mistura").value=it.mix;if(it.cpu)el("cpu").value=it.cpu;if(it.gpu)el("gpu").value=it.gpu;if(it.cool)el("cool").value=it.cool;el("corLivre").value=it.cor;el("temDisco").checked=!!it.disco;el("temJoy").checked=!!it.joy;el("temLed").checked=!!it.led;el("temReforco").checked=!!it.ref;attC()};const d=document.createElement("button");d.type="button";d.className="btn-del";d.textContent="Excluir";d.onclick=()=>{s.splice(i,1);wr("chalo_csc",s);showC()};r.append(sp,d);l.appendChild(r)});attComp()}
+  el("btnSalvarCtrl")?.addEventListener("click",()=>{const a=rd("chalo_ctrls");a.push({nome:el("ctrlNome").value.trim()||"Controle",base:el("ctrlBase").value,mix:el("ctrlMix").value,cor:el("ctrlCorLivre").value,hall:el("hasHall").checked,ir:el("hasIR").checked,touch:el("hasTouch").checked,gat:el("hasGatilho").checked,pad:el("hasPaddle").checked,cabo:el("hasCabo").checked,led:el("hasLedCtrl").checked,grip:el("hasGripCtrl").checked});wr("chalo_ctrls",a);showP()});
+  function showP(){const l=el("listaCtrls");if(!l)return;const a=rd("chalo_ctrls");l.innerHTML="";a.forEach((it,i)=>{const r=document.createElement("div");r.className="salvo-item";const sp=document.createElement("span");sp.textContent=`• ${it.nome}`;sp.style.cursor="pointer";sp.onclick=()=>{el("ctrlNome").value=it.nome;el("ctrlBase").value=it.base;el("ctrlMix").value=it.mix;el("ctrlCorLivre").value=it.cor;el("hasHall").checked=!!it.hall;el("hasIR").checked=!!it.ir;el("hasTouch").checked=!!it.touch;el("hasGatilho").checked=!!it.gat;el("hasPaddle").checked=!!it.pad;el("hasCabo").checked=!!it.cabo;el("hasLedCtrl").checked=!!it.led;el("hasGripCtrl").checked=!!it.grip;ultBase=it.base;attP()};const d=document.createElement("button");d.type="button";d.className="btn-del";d.textContent="Excluir";d.onclick=()=>{a.splice(i,1);wr("chalo_ctrls",a);showP()};r.append(sp,d);l.appendChild(r)})}
+  el("btnExportar")?.addEventListener("click",()=>{if(!el("jsonBox"))return;el("jsonBox").value=JSON.stringify({consolas:rd("chalo_csc"),controles:rd("chalo_ctrls")},null,2);if(el("jsonStatus"))el("jsonStatus").textContent="JSON gerado com sucesso."});
+  el("btnCopiar")?.addEventListener("click",async()=>{if(!el("jsonBox")?.value.trim())el("btnExportar")?.click();try{await navigator.clipboard.writeText(el("jsonBox").value);if(el("jsonStatus"))el("jsonStatus").textContent="JSON copiado para a área de transferência."}catch(_){if(el("jsonStatus"))el("jsonStatus").textContent="Selecione e copie manualmente na caixa."}});
+  el("btnImportar")?.addEventListener("click",()=>{try{const data=JSON.parse(el("jsonBox")?.value||"{}");if(Array.isArray(data.consolas))wr("chalo_csc",data.consolas);if(Array.isArray(data.controles))wr("chalo_ctrls",data.controles);showC();showP();if(el("jsonStatus"))el("jsonStatus").textContent="Projeto importado com sucesso."}catch(_){if(el("jsonStatus"))el("jsonStatus").textContent="JSON inválido. Verifique o formato."}});
+  mkPal("coresRapidas","corLivre",attC);mkPal("ctrlCores","ctrlCorLivre",attP);showC();showP();attC();
+});
+</script>
+</body></html>
+
